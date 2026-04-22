@@ -186,10 +186,6 @@ defineExpose({
       will-change: transform;
     }
 
-    &.blur {
-      filter: blur(2px);
-      opacity: 0.5;
-    }
     .label-icon {
       display: block;
       width: 20px;

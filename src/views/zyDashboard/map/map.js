@@ -45,10 +45,10 @@ import {
 
 import { geoMercator } from "d3-geo"
 import labelIcon from "@/assets/texture/label-icon.png"
-import chinaData from "./map/chinaData"
-import provincesData from "./map/provincesData"
-import scatterData from "./map/scatter"
-import infoData from "./map/infoData"
+import chinaData from "./chinaData"
+import provincesData from "./provincesData"
+import scatterData from "./scatter"
+import infoData from "./infoData"
 import gsap from "gsap"
 import emitter from "@/utils/emitter"
 import { InteractionManager } from "three.interactive"
@@ -59,18 +59,18 @@ function sortByValue(data) {
 export class World extends Mini3d {
   constructor(canvas, assets) {
     super(canvas)
-    // 中心坐标
-    this.geoProjectionCenter = [113.280637, 23.125178]
-    // 缩放比例
-    this.geoProjectionScale = 120
-    // 飞线中心
-    this.flyLineCenter = [113.544372, 23.329249]
+    // 中心坐标 - 浙江杭州
+    this.geoProjectionCenter = [120.153576, 30.287459]
+    // 缩放比例 - 适配全国地图
+    this.geoProjectionScale = 80
+    // 飞线中心 - 杭州
+    this.flyLineCenter = [120.153576, 30.287459]
     // 地图拉伸高度
-    this.depth = 0.5
+    this.depth = 0.3
     this.mapFocusLabelInfo = {
-      name: "广东省",
-      enName: "GUANGDONG PROVINCE",
-      center: [113.280637, 20.625178],
+      name: "设备管理监控中心",
+      enName: "DEVICE MANAGEMENT CENTER",
+      center: [120.153576, 30.287459],
     }
     // 是否点击
     this.clicked = false
@@ -79,8 +79,8 @@ export class World extends Mini3d {
     // 背景
     this.scene.background = new Color(0x102736)
 
-    // 相机初始位置
-    this.camera.instance.position.set(-13.767695123014105, 12.990152163077308, 39.28228164159694)
+    // 相机初始位置 - 俯瞰全国
+    this.camera.instance.position.set(-20, 25, 45)
     this.camera.instance.near = 1
     this.camera.instance.far = 10000
     this.camera.instance.updateProjectionMatrix()
@@ -149,9 +149,9 @@ export class World extends Mini3d {
     tl.addLabel("bar", 3)
     tl.to(this.camera.instance.position, {
       duration: 2,
-      x: -0.17427287762525134,
-      y: 13.678992786206543,
-      z: 20.688611202093714,
+      x: 0,
+      y: 20,
+      z: 25,
       ease: "circ.out",
       onStart: () => {
         this.flyLineFocusGroup.visible = false
@@ -618,7 +618,7 @@ export class World extends Mini3d {
   }
   createBar() {
     let self = this
-    let data = sortByValue(provincesData).filter((item, index) => index < 7)
+    let data = sortByValue(provincesData).filter((item, index) => index < 10)
     const barGroup = new Group()
     this.barGroup = barGroup
     const factor = 0.7
@@ -669,10 +669,10 @@ export class World extends Mini3d {
       label.init(
         `<div class="provinces-label ${index > 4 ? "yellow" : ""}">
       <div class="provinces-label-wrap">
-        <div class="number"><span class="value">${data.value}</span><span class="unit">万人</span></div>
+        <div class="number"><span class="value">${data.value}</span><span class="unit">台</span></div>
         <div class="name">
           <span class="zh">${data.name}</span>
-          <span class="en">${data.enName.toUpperCase()}</span>
+          <span class="en">${data.enName ? data.enName.toUpperCase() : ''}</span>
         </div>
         <div class="no">${index + 1}</div>
       </div>
@@ -873,7 +873,7 @@ export class World extends Mini3d {
     })
     let mesh = new Mesh(geometry, material)
     mesh.rotateX(-Math.PI / 2)
-    mesh.position.set(-19.3, -0.5, -19.7)
+    mesh.position.set(0, -0.5, 0)
     this.scene.add(mesh)
   }
 
@@ -894,34 +894,10 @@ export class World extends Mini3d {
       label3d,
       labelGroup
     )
-    let iconLabel1 = labelStyle03(
-      {
-        icon: labelIcon,
-        center: [118.280637, 21.625178],
-        width: "40px",
-        height: "40px",
-        reflect: true,
-      },
-      label3d,
-      labelGroup
-    )
-    let iconLabel2 = labelStyle03(
-      {
-        icon: labelIcon,
-        center: [106.280637, 25.625178],
-        width: "20px",
-        height: "20px",
-        reflect: false,
-      },
-      label3d,
-      labelGroup
-    )
     otherLabel.push(mapFocusLabel)
-    otherLabel.push(iconLabel1)
-    otherLabel.push(iconLabel2)
     this.otherLabel = otherLabel
     function labelStyle01(province, label3d, labelGroup) {
-      let label = label3d.create("", `china-label ${province.blur ? " blur" : ""}`, false)
+      let label = label3d.create("", "china-label", false)
       const [x, y] = self.geoProjection(province.center)
       label.init(
         `<div class="other-label"><img class="label-icon" src="${labelIcon}">${province.name}</div>`,
@@ -939,17 +915,6 @@ export class World extends Mini3d {
         new Vector3(x, -y, 0.4)
       )
       label3d.setLabelStyle(label, 0.015, "x")
-      label.setParent(labelGroup)
-      return label
-    }
-    function labelStyle03(data, label3d, labelGroup) {
-      let label = label3d.create("", `decoration-label  ${data.reflect ? " reflect" : ""}`, false)
-      const [x, y] = self.geoProjection(data.center)
-      label.init(
-        `<div class="other-label"><img class="label-icon" style="width:${data.width};height:${data.height}" src="${data.icon}">`,
-        new Vector3(x, -y, 0.4)
-      )
-      label3d.setLabelStyle(label, 0.02, "x")
       label.setParent(labelGroup)
       return label
     }
@@ -1046,7 +1011,7 @@ export class World extends Mini3d {
       texture.offset.x -= 0.006
     })
     provincesData
-      .filter((item, index) => index < 7)
+      .filter((item, index) => index < 10)
       .map((city) => {
         let [x, y] = this.geoProjection(city.centroid)
         let point = new Vector3(x, -y, 0)
@@ -1197,8 +1162,8 @@ export class World extends Mini3d {
             </div>
             <div class="info-point-content">
               <div class="content-item"><span class="label">名称</span><span class="value">${data.name}</span></div>
-              <div class="content-item"><span class="label">PM2.5</span><span class="value">${data.value}ug/m²</span></div>
-              <div class="content-item"><span class="label">等级</span><span class="value">${data.level}</span></div>
+              <div class="content-item"><span class="label">设备数</span><span class="value">${data.value}台</span></div>
+              <div class="content-item"><span class="label">在线率</span><span class="value">${data.level}</span></div>
             </div>
           </div>
         </div>

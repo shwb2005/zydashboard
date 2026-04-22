@@ -256,8 +256,8 @@
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <g opacity="0.6">
-            <path :d="bdPath" fill="rgba(26, 57, 77,1)" />
+          <g opacity="0.85">
+            <path :d="bdPath" fill="rgba(10, 25, 42, 1)" />
             <path :d="bdPath" stroke="url(#paint1_linear_70_69585)" />
           </g>
           <defs>

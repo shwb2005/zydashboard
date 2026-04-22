@@ -1,17 +1,17 @@
 import { createRouter, createWebHashHistory } from "vue-router"
 
-const gdMap = () => import("@/views/gdMap/index.vue")
+const zyDashboard = () => import("@/views/zyDashboard/index.vue")
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     {
       path: "/",
-      redirect: "/gdMap",
-      component: gdMap,
+      redirect: "/zyDashboard",
+      component: zyDashboard,
     },
     {
-      path: "/gdMap",
-      component: gdMap,
+      path: "/zyDashboard",
+      component: zyDashboard,
     },
 
     {
