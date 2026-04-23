@@ -33,15 +33,20 @@
       <div class="bottom-radar">
         <mRadar></mRadar>
       </div>
-      <!-- 使用场景内容（占位） -->
-      <div v-if="currentScene === 'usage'" class="usage-scene">
-        <div class="usage-placeholder">使用场景</div>
+      <!-- 使用场景内容 -->
+      <div v-if="currentScene === 'usage'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
+        <RoomScene ref="roomSceneRef"></RoomScene>
+      </div>
+      <!-- 模型展示场景 -->
+      <div v-if="currentScene === 'bedroom'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
+        <BedroomScene ref="bedroomSceneRef"></BedroomScene>
       </div>
       <!-- 底部导航栏 -->
       <div class="bottom-tray">
         <div class="bottom-menu">
           <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'monitor' }" @click="switchScene('monitor')"><span>监控中心</span></div>
           <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'usage' }" @click="switchScene('usage')"><span>使用场景</span></div>
+          <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'bedroom' }" @click="switchScene('bedroom')"><span>模型展示</span></div>
         </div>
       </div>
       <!-- 左右装饰线 -->
@@ -68,7 +73,7 @@
   </div>
 </template>
 <script setup>
-import { shallowRef, ref, reactive, onMounted, onBeforeUnmount } from "vue"
+import { shallowRef, ref, reactive, onMounted, onBeforeUnmount, nextTick } from "vue"
 import mapScene from "./map/map.vue"
 import mHeader from "@/components/mHeader/index.vue"
 import mCountCard from "@/components/mCountCard/index.vue"
@@ -79,20 +84,33 @@ import BodyModel from "./components/BodyModel.vue"
 import WarningTypePie from "./components/WarningTypePie.vue"
 import WarningScrollList from "./components/WarningScrollList.vue"
 import DeviceScrollList from "./components/DeviceScrollList.vue"
-
+import RoomScene from "./usecase/RoomScene.vue"
+import BedroomScene from "./usecase/BedroomScene.vue"
+// 工具 & 数据
 import { overviewData } from "./mockData.js"
 import { Assets } from "./asset/assets.js"
 import emitter from "@/utils/emitter"
 import gsap from "gsap"
 import autofit from "autofit.js"
 
+
 const assets = shallowRef(null)
 const mapSceneRef = ref(null)
+const roomSceneRef = ref(null)
+const bedroomSceneRef = ref(null)
 const currentDate = ref("")
 const currentTime = ref("")
-const currentScene = ref("monitor")
+const currentScene = ref("monitor") // 当前场景：monitor | usage | bedroom
+
+// 场景配置表：新增场景只需在这里加一条
+const sceneConfig = {
+  monitor: { showMap: true, showRadar: true, interactive: false },
+  usage:   { showMap: false, showRadar: false, interactive: false },
+  bedroom: { showMap: false, showRadar: false, interactive: true },
+}
 let dateTimer = null
 
+// 全局响应式状态：loading 进度、hover 开关、顶部统计卡片数据
 const state = reactive({
   progress: 0,
   hoverEnabled: false,
@@ -114,6 +132,7 @@ const state = reactive({
   ],
 })
 
+// 实时更新右上角日期时间
 function updateDateTime() {
   const now = new Date()
   const y = now.getFullYear()
@@ -126,28 +145,31 @@ function updateDateTime() {
   currentTime.value = `${h}:${min}:${s}`
 }
 
+// 页面挂载：初始化时间、屏幕适配、资源加载、地图播放
 onMounted(() => {
   updateDateTime()
   dateTimer = setInterval(updateDateTime, 1000)
   emitter.$on("mapPlayComplete", handleMapPlayComplete)
-  assets.value = autofit.init({
+  autofit.init({
     dh: 1080,
     dw: 1920,
     el: "#large-screen",
     resize: true,
   })
   initAssets(async () => {
-    emitter.$emit("loadMap", assets.value)
+    mapSceneRef.value.load(assets.value)
     await hideLoading()
     mapSceneRef.value.play()
   })
 })
 
+// 页面销毁：清理定时器和事件监听
 onBeforeUnmount(() => {
   clearInterval(dateTimer)
   emitter.$off("mapPlayComplete", handleMapPlayComplete)
 })
 
+// 初始化 3D 资源加载器，监听加载进度和完成回调
 function initAssets(onLoadCallback) {
   assets.value = new Assets()
   let params = { progress: 0 }
@@ -165,8 +187,9 @@ function initAssets(onLoadCallback) {
   })
 }
 
+// 资源加载完成后，播放 loading 消失动画
 async function hideLoading() {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     let tl = gsap.timeline()
     tl.to(".loading-text span", {
       y: "200%",
@@ -190,6 +213,7 @@ async function hideLoading() {
   })
 }
 
+// 地图入场动画完毕后，依次入场：header → 雷达 → 左右卡片 → 统计卡片，最后启用 hover
 function handleMapPlayComplete() {
   let tl = gsap.timeline({ paused: false })
   let leftCards = gsap.utils.toArray(".left-card")
@@ -208,21 +232,32 @@ function handleMapPlayComplete() {
   })
 }
 
-function switchScene(scene) {
+// 场景切换：配置驱动，新增场景无需改此函数
+const sceneRefs = { monitor: mapSceneRef, usage: roomSceneRef, bedroom: bedroomSceneRef }
+
+async function switchScene(scene) {
   if (currentScene.value === scene) return
   const mapEl = document.querySelector(".map")
-  const tl = gsap.timeline()
-  if (scene === 'usage') {
-    tl.to(mapEl, { opacity: 0, duration: 0.6, ease: "power2.inOut", onComplete: () => {
+  const to = sceneConfig[scene]
+
+  // 淡出当前子场景
+  gsap.to(".usage-scene", { opacity: 0, duration: 0.4, ease: "power2.inOut" })
+  // 地图/雷达过渡
+  gsap.to(mapEl, { opacity: to.showMap ? 1 : 0, duration: 0.6, ease: "power2.inOut" })
+  gsap.to(".bottom-radar", {
+    opacity: to.showRadar ? 1 : 0,
+    duration: 0.4,
+    ease: "power2.inOut",
+    onComplete: async () => {
       currentScene.value = scene
-      gsap.fromTo(".usage-scene", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" })
-    }})
-  } else {
-    gsap.to(".usage-scene", { opacity: 0, duration: 0.5, ease: "power2.inOut", onComplete: () => {
-      currentScene.value = scene
-      gsap.to(mapEl, { opacity: 1, duration: 0.6, ease: "power2.out" })
-    }})
-  }
+      await nextTick()
+      const targetRef = sceneRefs[scene]?.value
+      if (targetRef) {
+        targetRef.load?.()
+        targetRef.play?.()
+      }
+    },
+  })
 }
 </script>
 
@@ -297,6 +332,8 @@ function switchScene(scene) {
 .m-header {
   transform: translateY(-100%);
   opacity: 0;
+  position: relative;
+  z-index: 5;
 }
 .count-card {
   transform: translateY(150%);
@@ -331,6 +368,9 @@ function switchScene(scene) {
   inset: 0;
   z-index: 2;
   pointer-events: none;
+}
+.usage-scene.scene-interactive {
+  pointer-events: all;
 }
 
 /* 地图淡入淡出 */

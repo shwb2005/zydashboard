@@ -50,6 +50,7 @@ import { computed, reactive } from "vue"
 import mCard from "@/components/mCard/index.vue"
 import mDeviceIcon from "@/components/mDeviceIcon/index.vue"
 import { deviceTypeData } from "../mockData"
+import emitter from "@/utils/emitter"
 
 const props = defineProps({
   hoverEnabled: Boolean,
@@ -71,6 +72,7 @@ function onItemEnter(event, item) {
   if (!props.hoverEnabled) return
   hoverTimer && clearTimeout(hoverTimer)
   keepAlive = false
+  if (item.type === 'sleep') emitter.$emit("deviceHover", true)
   // 在同步阶段记录位置，setTimeout 里 currentTarget 为 null
   const rect = event.currentTarget.getBoundingClientRect()
   hoverTimer = setTimeout(() => {
@@ -87,6 +89,7 @@ function onItemEnter(event, item) {
 
 function onItemLeave() {
   hoverTimer && clearTimeout(hoverTimer)
+  emitter.$emit("deviceHover", false)
   setTimeout(() => {
     if (!keepAlive) popup.visible = false
   }, 150)

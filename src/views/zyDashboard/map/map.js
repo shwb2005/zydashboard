@@ -150,8 +150,8 @@ export class World extends Mini3d {
     tl.to(this.camera.instance.position, {
       duration: 2,
       x: 0,
-      y: 20,
-      z: 25,
+      y: 15,
+      z: 18,
       ease: "circ.out",
       onStart: () => {
         this.flyLineFocusGroup.visible = false

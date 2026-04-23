@@ -57,9 +57,9 @@ export class Camera {
     this.instance.updateProjectionMatrix();
   }
   update() {
-    this.controls.update();
+    this.controls?.update();
   }
   destroy() {
-    this.controls.dispose();
+    this.controls?.dispose();
   }
 }

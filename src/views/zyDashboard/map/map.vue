@@ -4,28 +4,23 @@
   </div>
 </template>
 <script setup>
-import { onMounted, shallowRef, onBeforeUnmount } from "vue";
+import { shallowRef, onBeforeUnmount } from "vue";
 import { World } from "./map.js";
-import emitter from "@/utils/emitter";
 const canvasMap = shallowRef(null);
-onMounted(() => {
-  emitter.$on("loadMap", loadMap);
-});
 onBeforeUnmount(() => {
   canvasMap.value && canvasMap.value.destroy();
-  emitter.$off("loadMap", loadMap);
 });
-function loadMap(assets) {
+function load(assets) {
   canvasMap.value = new World(document.getElementById("canvasMap"), assets);
   canvasMap.value.time.pause();
 }
 async function play() {
   canvasMap.value.time.resume();
-  canvasMap.value.animateTl.timeScale(1); // 设置播放速度正常
+  canvasMap.value.animateTl.timeScale(1);
   canvasMap.value.animateTl.play();
 }
 defineExpose({
-  loadMap,
+  load,
   play,
   canvasMap,
 });

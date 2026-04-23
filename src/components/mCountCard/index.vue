@@ -30,11 +30,10 @@ defineProps({
     default: () => {
       return {
         icon: "xiaoshoujine",
-        zh: "2023年销售金额",
-        en: "Sales amount in 2023",
-        value: 9500,
-        unit: "万元",
-        decimals: 0,
+        zh: "设备总数",
+        en: "Total Devices",
+        value: 0,
+        unit: "台",
       }
     },
   },
