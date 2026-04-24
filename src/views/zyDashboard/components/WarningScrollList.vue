@@ -114,7 +114,7 @@ function onItemEnter(item, event) {
       top: `${rect.top - 20}px`,
       left: `${rect.left - 270}px`,
     }
-  }, 1000)
+  }, 500)
 }
 
 function onItemLeave() {

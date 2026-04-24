@@ -11,7 +11,7 @@
               <span class="mark-label">呼吸</span>
             </div>
             <svg class="mark-line" viewBox="0 0 100 80" preserveAspectRatio="none">
-              <polyline points="100,40 40,75 0,75" fill="none" stroke="rgba(0,212,255,0.6)" stroke-width="1.5" stroke-dasharray="4,2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="100,42 40,75 0,75" fill="none" stroke="rgba(0,212,255,0.6)" stroke-width="1.5" stroke-dasharray="4,2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <div class="mark-dot"></div>
           </div>
@@ -25,7 +25,7 @@
               <span class="mark-label">心率</span>
             </div>
           </div>
-          <!-- 睡眠 - 头部位置，向左拉线 -->
+          <!-- 睡眠 - 头部位置 -->
           <div class="mark-item mark-sleep">
             <div class="mark-tag">
               <span class="mark-label">睡眠</span>
@@ -34,6 +34,16 @@
               <line x1="80" y1="10" x2="0" y2="10" stroke="rgba(0,212,255,0.6)" stroke-width="1" stroke-dasharray="4,2" />
             </svg>
             <div class="mark-dot"></div>
+          </div>
+          <!-- 久坐 - 腰臀位置 -->
+          <div class="mark-item mark-sit">
+            <div class="mark-dot"></div>
+            <svg class="mark-line" viewBox="0 0 100 80" preserveAspectRatio="none">
+              <polyline points="-1,42 40,80 100,80" fill="none" stroke="rgba(0,212,255,0.6)" stroke-width="1.5" stroke-dasharray="4,2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="mark-tag">
+              <span class="mark-label">久坐</span>
+            </div>
           </div>
         </div>
       </div>
@@ -252,5 +262,16 @@ function animate() {
 .mark-sleep {
   left: 7%;
   top: -3%;
+}
+
+// 久坐 - 腰臀位置，向左拉线 (dot→line→tag)
+.mark-sit {
+  left: 53%;
+  top: 38%;
+}
+
+.mark-sit .mark-tag{
+  position: relative;
+  top: 40px;
 }
 </style>

@@ -72,7 +72,7 @@ function onItemEnter(event, item) {
   if (!props.hoverEnabled) return
   hoverTimer && clearTimeout(hoverTimer)
   keepAlive = false
-  if (item.type === 'sleep') emitter.$emit("deviceHover", true)
+  if (item.type === 'sleep' || item.type === 'sleepRadar') emitter.$emit("deviceHover", item.type)
   // 在同步阶段记录位置，setTimeout 里 currentTarget 为 null
   const rect = event.currentTarget.getBoundingClientRect()
   hoverTimer = setTimeout(() => {
@@ -84,7 +84,7 @@ function onItemEnter(event, item) {
       popup.x = rect.left - popW - 12
     }
     popup.visible = true
-  }, 1000)
+  }, 500)
 }
 
 function onItemLeave() {
