@@ -11,7 +11,7 @@ export class Renderer {
   }
   setInstance() {
     this.instance = new WebGLRenderer({
-      alpha: false,
+      alpha: true,
       antialias: false,
       canvas: this.canvas,
     })

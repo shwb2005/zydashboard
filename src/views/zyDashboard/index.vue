@@ -33,20 +33,25 @@
       <div class="bottom-radar">
         <mRadar></mRadar>
       </div>
-      <!-- 使用场景内容 -->
-      <div v-if="currentScene === 'usage'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
+      <!-- 浴室展示场景 -->
+      <div v-if="currentScene === 'bathroom'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
         <BathroomScene ref="bathroomSceneRef"></BathroomScene>
       </div>
       <!-- 模型展示场景 -->
       <div v-if="currentScene === 'bedroom'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
         <BedroomScene ref="bedroomSceneRef"></BedroomScene>
       </div>
+      <!-- 厨房展示场景 -->
+      <div v-if="currentScene === 'kitchen'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
+        <KitchenScene ref="kitchenSceneRef"></KitchenScene>
+      </div>
       <!-- 底部导航栏 -->
       <div class="bottom-tray">
         <div class="bottom-menu">
           <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'monitor' }" @click="switchScene('monitor')"><span>监控中心</span></div>
           <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'bedroom' }" @click="switchScene('bedroom')"><span>卧室展示</span></div>
-          <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'usage' }" @click="switchScene('usage')"><span>浴室展示</span></div>
+          <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'kitchen' }" @click="switchScene('kitchen')"><span>厨房展示</span></div>
+          <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'bathroom' }" @click="switchScene('bathroom')"><span>浴室展示</span></div>
         </div>
       </div>
       <!-- 左右装饰线 -->
@@ -86,6 +91,7 @@ import WarningScrollList from "./components/WarningScrollList.vue"
 import DeviceScrollList from "./components/DeviceScrollList.vue"
 import BathroomScene from "./usecase/BathroomScene.vue"
 import BedroomScene from "./usecase/BedroomScene.vue"
+import KitchenScene from "./usecase/KitchenScene.vue"
 // 工具 & 数据
 import { overviewData } from "./mockData.js"
 import { Assets } from "./asset/assets.js"
@@ -98,6 +104,7 @@ const assets = shallowRef(null)
 const mapSceneRef = ref(null)
 const bathroomSceneRef = ref(null)
 const bedroomSceneRef = ref(null)
+const kitchenSceneRef = ref(null)
 const currentDate = ref("")
 const currentTime = ref("")
 const currentScene = ref("monitor") // 当前场景：monitor | usage | bedroom
@@ -105,8 +112,9 @@ const currentScene = ref("monitor") // 当前场景：monitor | usage | bedroom
 // 场景配置表：新增场景只需在这里加一条
 const sceneConfig = {
   monitor: { showMap: true, showRadar: true, interactive: false },
-  usage:   { showMap: false, showRadar: false, interactive: true },
+  bathroom: { showMap: false, showRadar: false, interactive: true },
   bedroom: { showMap: false, showRadar: false, interactive: true },
+  kitchen: { showMap: false, showRadar: false, interactive: true },
 }
 let dateTimer = null
 
@@ -233,7 +241,7 @@ function handleMapPlayComplete() {
 }
 
 // 场景切换：配置驱动，新增场景无需改此函数
-const sceneRefs = { monitor: mapSceneRef, usage: bathroomSceneRef, bedroom: bedroomSceneRef }
+const sceneRefs = { monitor: mapSceneRef, bathroom: bathroomSceneRef, bedroom: bedroomSceneRef, kitchen: kitchenSceneRef }
 
 async function switchScene(scene) {
   if (currentScene.value === scene) return
