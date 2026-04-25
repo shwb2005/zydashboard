@@ -12,7 +12,7 @@ export class Renderer {
   setInstance() {
     this.instance = new WebGLRenderer({
       alpha: false,
-      antialias: true,
+      antialias: false,
       canvas: this.canvas,
     })
     this.instance.setSize(this.sizes.width, this.sizes.height)

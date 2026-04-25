@@ -33,8 +33,8 @@ export class Grid {
       pointSize: 0.2,
       pointColor: 0x28373a,
       pointLayout: {
-        row: 200,
-        col: 200,
+        row: 100,
+        col: 100,
       },
       pointBlending: NormalBlending,
     };

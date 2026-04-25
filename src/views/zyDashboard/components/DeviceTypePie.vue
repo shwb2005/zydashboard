@@ -72,7 +72,7 @@ function onItemEnter(event, item) {
   if (!props.hoverEnabled) return
   hoverTimer && clearTimeout(hoverTimer)
   keepAlive = false
-  if (item.type === 'sleep' || item.type === 'sleepRadar') emitter.$emit("deviceHover", item.type)
+  if (item.type === 'sleep' || item.type === 'sleepRadar' || item.type === 'radar') emitter.$emit("deviceHover", item.type)
   // 在同步阶段记录位置，setTimeout 里 currentTarget 为 null
   const rect = event.currentTarget.getBoundingClientRect()
   hoverTimer = setTimeout(() => {

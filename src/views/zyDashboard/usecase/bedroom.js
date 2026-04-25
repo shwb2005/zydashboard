@@ -173,7 +173,7 @@ export class Bedroom {
     sosTextPlane.position.set(0, -0.2, 0.16)
     sosGroup.add(sosTextPlane)
 
-    // ===== 左上角 3 个 LED 状态灯（垂直排列，2 绿 1 灰） =====
+    // ===== 左上角 3 个 LED 状态灯 =====
     const ledGeo = new THREE.CircleGeometry(0.025, 12)
     const ledOffMat = new THREE.MeshBasicMaterial({ color: 0x333333 })
     const ledOnMat = new THREE.MeshBasicMaterial({ color: 0x19ffc6 })
@@ -211,7 +211,7 @@ export class Bedroom {
     rightBtn.position.set(0.26, -0.2, 0.13)
     sosGroup.add(rightBtn)
 
-    // ===== 连接线（从主控盒延伸到床毯的黑色曲线） =====
+    // ===== 连接线 =====
     const wireCurve = new THREE.QuadraticBezierCurve3(
       new THREE.Vector3(-0.2, -0.39, 0),
       new THREE.Vector3(-0.7, -0.8, -0.04),
@@ -295,37 +295,34 @@ export class Bedroom {
     // 面板子组（用于整体倾斜）
     const headGroup = new THREE.Group()
 
-    // 面板主体（BoxGeometry + 圆角 + 正面凸起）
-    const panelGeo = new THREE.BoxGeometry(0.65, 0.65, 0.12, 32, 32, 1)
+    // 面板主体（Shape + ExtrudeGeometry 做圆角矩形）
+    const pw = 0.85, ph = 0.72, cr = 0.28
+    const hw = pw / 2, hh = ph / 2
+    const panelShape = new THREE.Shape()
+    panelShape.moveTo(-hw + cr, -hh)
+    panelShape.lineTo(hw - cr, -hh)
+    panelShape.quadraticCurveTo(hw, -hh, hw, -hh + cr)
+    panelShape.lineTo(hw, hh - cr)
+    panelShape.quadraticCurveTo(hw, hh, hw - cr, hh)
+    panelShape.lineTo(-hw + cr, hh)
+    panelShape.quadraticCurveTo(-hw, hh, -hw, hh - cr)
+    panelShape.lineTo(-hw, -hh + cr)
+    panelShape.quadraticCurveTo(-hw, -hh, -hw + cr, -hh)
+    const panelGeo = new THREE.ExtrudeGeometry(panelShape, {
+      depth: 0.12,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.015,
+      bevelSegments: 8,
+    })
+    // 正面凸起
     const panelPos = panelGeo.attributes.position
-    const half = 0.325
-    const cornerR = 0.08
-
+    const frontZ = 0.12 + 0.015
     for (let i = 0; i < panelPos.count; i++) {
-      let x = panelPos.getX(i)
-      let y = panelPos.getY(i)
       const z = panelPos.getZ(i)
-
-      // 圆角：把角上的顶点往内推
-      const ax = Math.abs(x)
-      const ay = Math.abs(y)
-      if (ax > half - cornerR && ay > half - cornerR) {
-        const cxs = half - cornerR
-        const cys = half - cornerR
-        const dx = ax - cxs
-        const dy = ay - cys
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        if (dist > cornerR) {
-          const s = cornerR / dist
-          x = Math.sign(x) * (cxs + dx * s)
-          y = Math.sign(y) * (cys + dy * s)
-          panelPos.setX(i, x)
-          panelPos.setY(i, y)
-        }
-      }
-
-      // 正面凸起
-      if (z > 0) {
+      if (z > frontZ - 0.001) {
+        const x = panelPos.getX(i)
+        const y = panelPos.getY(i)
         const d = Math.sqrt(x * x + y * y) / 0.35
         const bulge = Math.cos(Math.min(d, 1) * Math.PI * 0.5) * 0.04
         panelPos.setZ(i, z + bulge)
@@ -350,8 +347,24 @@ export class Bedroom {
       side: THREE.DoubleSide
     })
     const ring = new THREE.Mesh(ringGeo, ringMat)
-    ring.position.z = 0.1
+    ring.position.z = 0.135 + 0.04 + 0.001
     headGroup.add(ring)
+
+    // 左右侧面扬声器孔（各 3 条黑色横线）
+    const speakerLineMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a, side: THREE.DoubleSide })
+    const lineW = 0.08, lineH = 0.008
+    const sideX = hw + 0.016
+    ;[-1, 1].forEach((side) => {
+      for (let j = -1; j <= 1; j++) {
+        const line = new THREE.Mesh(
+          new THREE.PlaneGeometry(lineW, lineH),
+          speakerLineMat
+        )
+        line.position.set(side * sideX, j * 0.08 - 0.12, 0.067)
+        line.rotation.y = side * Math.PI / 2
+        headGroup.add(line)
+      }
+    })
 
     // 面板整体向后倾斜
     headGroup.position.set(0, 0.2, 0)
@@ -359,14 +372,14 @@ export class Bedroom {
     radarGroup.add(headGroup)
 
     // 支架
-    const bracketGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.28, 16)
+    const bracketGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.40, 16)
     const bracketMat = new THREE.MeshStandardMaterial({
       color: 0xe6e6e6,
       roughness: 0.45,
       metalness: 0.25
     })
     const bracket = new THREE.Mesh(bracketGeo, bracketMat)
-    bracket.position.set(0, -0.15, 0)
+    bracket.position.set(0, -0.05, 0)
     radarGroup.add(bracket)
 
     // 小平台
@@ -383,9 +396,9 @@ export class Bedroom {
     base.position.set(0, -0.30, 0)
     radarGroup.add(base)
 
-    // 放到主控盒左边
-    radarGroup.position.set(-3.13, -2.5, -2.8)
-    radarGroup.rotation.set(0, (3 * Math.PI) / 4, 0)
+    
+    radarGroup.position.set(-0.55, -0.7, -6)
+    radarGroup.rotation.set(-Math.PI / 2, Math.PI, Math.PI/1.33)
     this.radarGroup = radarGroup
     this.scene.add(radarGroup)
   }

@@ -247,7 +247,7 @@ export default {
 
     initRenderer() {
       this.renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: false,
         alpha: true,
       })
       this.renderer.setPixelRatio(window.devicePixelRatio)

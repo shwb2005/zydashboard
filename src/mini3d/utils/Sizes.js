@@ -3,7 +3,6 @@ export class Sizes extends EventEmitter {
   constructor({ canvas }) {
     super();
     this.canvas = canvas;
-    this.pixelRatio = 2;
     this.init();
     window.addEventListener("resize", () => {
       this.init();

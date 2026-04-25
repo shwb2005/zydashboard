@@ -353,10 +353,6 @@ export class World extends Mini3d {
     this.scene.add(sun)
     let directionalLight = new DirectionalLight(0xffffff, 5)
     directionalLight.position.set(-30, 6, -8)
-    directionalLight.castShadow = true
-    directionalLight.shadow.radius = 20
-    directionalLight.shadow.mapSize.width = 1024
-    directionalLight.shadow.mapSize.height = 1024
     this.scene.add(directionalLight)
     this.createPointLight({
       color: "#1d5e5e",
@@ -992,7 +988,7 @@ export class World extends Mini3d {
     texture.wrapS = texture.wrapT = RepeatWrapping
     texture.repeat.set(0.5, 2)
     const tubeRadius = 0.1
-    const tubeSegments = 32
+    const tubeSegments = 16
     const tubeRadialSegments = 2
     const closed = false
     let [centerX, centerY] = this.geoProjection(this.flyLineCenter)

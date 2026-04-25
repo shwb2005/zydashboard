@@ -92,7 +92,7 @@ export class Line {
   }
   createLine3(points) {
     const tubeRadius = this.config.tubeRadius;
-    const tubeSegments = 256 * 10;
+    const tubeSegments = 128;
     const tubeRadialSegments = 4;
     const closed = false;
 
