@@ -63,14 +63,14 @@ export class Kitchen extends Mini3d {
   }
 
   createLights() {
-    const ambient = new THREE.AmbientLight(0xffffff, 0.6)
+    const ambient = new THREE.AmbientLight(0xffffff, 1.5)
     this.scene.add(ambient)
 
-    const dir = new THREE.DirectionalLight(0xffffff, 0.45)
+    const dir = new THREE.DirectionalLight(0xffffff, 1.5)
     dir.position.set(8, 14, 10)
     this.scene.add(dir)
 
-    const fill = new THREE.DirectionalLight(0x7ccfff, 0.2)
+    const fill = new THREE.DirectionalLight(0xffffff, 1.0)
     fill.position.set(-8, 6, -5)
     this.scene.add(fill)
   }

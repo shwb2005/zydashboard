@@ -36,6 +36,9 @@ export class Bathroom extends Mini3d {
       this.camera.instance,
       this.canvas
     )
+    this.camera.controls.target.set(0, -1, 0.5)
+    this.camera.controls.enableRotate = true
+    this.camera.controls.update()
     this.camera.controls.enableDamping = true
     this.camera.controls.dampingFactor = 0.08
     this.camera.controls.enableZoom = true
@@ -63,16 +66,23 @@ export class Bathroom extends Mini3d {
   }
 
   createLights() {
-    const ambient = new THREE.AmbientLight(0xffffff, 1.8)
+    const ambient = new THREE.AmbientLight(0xffffff, 0.6)
     this.scene.add(ambient)
 
-    const dir = new THREE.DirectionalLight(0xffffff, 1.2)
+    const dir = new THREE.DirectionalLight(0xffffff, 0.8)
     dir.position.set(8, 14, 10)
     this.scene.add(dir)
 
-    const fill = new THREE.DirectionalLight(0x7ccfff, 0.7)
+    const fill = new THREE.DirectionalLight(0x7ccfff, 0.4)
     fill.position.set(-8, 6, -5)
     this.scene.add(fill)
+
+    // 产品聚光灯
+    this.productSpotlight = new THREE.SpotLight(0xffffff, 3.0, 15, Math.PI / 6, 0.5, 1)
+    this.productSpotlight.position.set(1, 7, 2)
+    this.productSpotlight.target.position.set(1, 4, -1)
+    this.scene.add(this.productSpotlight)
+    this.scene.add(this.productSpotlight.target)
   }
 
   loadModel() {
@@ -205,11 +215,7 @@ export class Bathroom extends Mini3d {
     this.radarGroup = radarGroup
     this.scene.add(radarGroup)
 
-    // 绑定设备悬浮高亮事件
     this.bindHoverEvents()
-
-    // 添加指向箭头
-    this.addArrowToRadar()
   }
 
   // 监听 deviceHover 事件，根据设备类型高亮
@@ -264,57 +270,6 @@ export class Bathroom extends Mini3d {
     })
   }
 
-  addArrowToRadar() {
-    // 箭头起点
-    const origin = new THREE.Vector3(-0.5, 3, 1)
-    // 目标点（雷达位置）
-    const target = new THREE.Vector3(0.5, 4, -0.5)
-    // 箭头方向（从起点指向目标）
-    const dir = new THREE.Vector3().subVectors(target, origin).normalize()
-    // 箭头总长度
-    const totalLength = origin.distanceTo(target)
-    // 箭身长度
-    const shaftLength = totalLength * 0.66
-    // 箭头头部长度
-    const headLength = totalLength * 0.34
-
-    const arrowGroup = new THREE.Group()
-    // 浅蓝色材质
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x4A4A4A,
-      roughness: 0.2,
-      metalness: 0.3
-    })
-
-    // 箭身
-    const shaftWidth = 0.3
-    const shaftThickness = 0.08
-    const shaftGeo = new THREE.BoxGeometry(shaftWidth, shaftLength, shaftThickness)
-    const shaft = new THREE.Mesh(shaftGeo, material)
-    shaft.position.y = shaftLength / 2
-    arrowGroup.add(shaft)
-
-    // 箭头头部
-    const headWidth = shaftWidth * 2
-    // 用缩放的圆柱体模拟扁平三棱柱
-    const headGeo = new THREE.CylinderGeometry(0, headWidth / 1.5, headLength, 3, 1)
-    const head = new THREE.Mesh(headGeo, material)
-    head.position.y = shaftLength + headLength / 2
-    head.rotation.y = Math.PI
-    // 压扁让它更扁平（Z轴方向）
-    head.scale.set(1, 1, 0.15)
-    arrowGroup.add(head)
-
-    // 整体旋转到正确方向
-    arrowGroup.position.copy(origin)
-    arrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)
-    // 绕自身轴线旋转（可调整这个角度值来改变箭头的朝向）
-    arrowGroup.rotateOnAxis(new THREE.Vector3(0, 1, 0), Math.PI * 55 / 180)
-
-    this.arrowGroup = arrowGroup
-    this.scene.add(arrowGroup)
-  }
-
   play() {
     this.time.resume()
   }
@@ -339,11 +294,8 @@ export class Bathroom extends Mini3d {
         }
       })
     }
-    if (this.arrowGroup) {
-      this.arrowGroup.traverse((child) => {
-        if (child.geometry) child.geometry.dispose()
-        if (child.material) child.material.dispose()
-      })
+    if (this.productSpotlight) {
+      this.productSpotlight.dispose()
     }
     super.destroy()
   }

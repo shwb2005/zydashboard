@@ -37,13 +37,25 @@
       <div v-if="currentScene === 'bathroom'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
         <BathroomScene ref="bathroomSceneRef"></BathroomScene>
       </div>
-      <!-- 模型展示场景 -->
+      <!-- 房间展示场景 -->
       <div v-if="currentScene === 'bedroom'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
         <BedroomScene ref="bedroomSceneRef"></BedroomScene>
       </div>
       <!-- 厨房展示场景 -->
       <div v-if="currentScene === 'kitchen'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
         <KitchenScene ref="kitchenSceneRef"></KitchenScene>
+      </div>
+      <!-- 样例2展示场景 -->
+      <div v-if="currentScene === 'sample2'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
+        <Sample2Scene ref="sample2SceneRef"></Sample2Scene>
+      </div>
+      <!-- 样例3展示场景 -->
+      <div v-if="currentScene === 'sample3'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
+        <Sample3Scene ref="sample3SceneRef"></Sample3Scene>
+      </div>
+      <!-- 样例4展示场景 -->
+      <div v-if="currentScene === 'sample4'" class="usage-scene" :class="{ 'scene-interactive': sceneConfig[currentScene]?.interactive }">
+        <Sample4Scene ref="sample4SceneRef"></Sample4Scene>
       </div>
       <!-- 底部导航栏 -->
       <div class="bottom-tray">
@@ -52,6 +64,9 @@
           <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'bedroom' }" @click="switchScene('bedroom')"><span>卧室展示</span></div>
           <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'kitchen' }" @click="switchScene('kitchen')"><span>厨房展示</span></div>
           <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'bathroom' }" @click="switchScene('bathroom')"><span>浴室展示</span></div>
+          <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'sample2' }" @click="switchScene('sample2')"><span>样例2</span></div>
+          <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'sample3' }" @click="switchScene('sample3')"><span>样例3</span></div>
+          <div class="bottom-menu-item" :class="{ 'is-active': currentScene === 'sample4' }" @click="switchScene('sample4')"><span>样例4</span></div>
         </div>
       </div>
       <!-- 左右装饰线 -->
@@ -92,6 +107,9 @@ import DeviceScrollList from "./components/DeviceScrollList.vue"
 import BathroomScene from "./usecase/BathroomScene.vue"
 import BedroomScene from "./usecase/BedroomScene.vue"
 import KitchenScene from "./usecase/KitchenScene.vue"
+import Sample2Scene from "./usecase/Sample2Scene.vue"
+import Sample3Scene from "./usecase/Sample3Scene.vue"
+import Sample4Scene from "./usecase/Sample4Scene.vue"
 // 工具 & 数据
 import { overviewData } from "./mockData.js"
 import { Assets } from "./asset/assets.js"
@@ -105,6 +123,9 @@ const mapSceneRef = ref(null)
 const bathroomSceneRef = ref(null)
 const bedroomSceneRef = ref(null)
 const kitchenSceneRef = ref(null)
+const sample2SceneRef = ref(null)
+const sample3SceneRef = ref(null)
+const sample4SceneRef = ref(null)
 const currentDate = ref("")
 const currentTime = ref("")
 const currentScene = ref("monitor") // 当前场景：monitor | usage | bedroom
@@ -115,6 +136,9 @@ const sceneConfig = {
   bathroom: { showMap: false, showRadar: false, interactive: true },
   bedroom: { showMap: false, showRadar: false, interactive: true },
   kitchen: { showMap: false, showRadar: false, interactive: true },
+  sample2: { showMap: false, showRadar: false, interactive: true },
+  sample3: { showMap: false, showRadar: false, interactive: true },
+  sample4: { showMap: false, showRadar: false, interactive: true },
 }
 let dateTimer = null
 
@@ -241,7 +265,7 @@ function handleMapPlayComplete() {
 }
 
 // 场景切换：配置驱动，新增场景无需改此函数
-const sceneRefs = { monitor: mapSceneRef, bathroom: bathroomSceneRef, bedroom: bedroomSceneRef, kitchen: kitchenSceneRef }
+const sceneRefs = { monitor: mapSceneRef, bathroom: bathroomSceneRef, bedroom: bedroomSceneRef, kitchen: kitchenSceneRef, sample2: sample2SceneRef, sample3: sample3SceneRef, sample4: sample4SceneRef }
 
 async function switchScene(scene) {
   if (currentScene.value === scene) return

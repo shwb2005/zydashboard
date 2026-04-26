@@ -2,89 +2,100 @@
   <div class="right-card">
     <m-card title="告警类型分布" width="398" height="200">
       <div class="warning-type-pie">
-        <v-chart ref="vChart" :option="option" :autoresize="true" />
+        <ThreePie ref="threePieRef" :data="pieData" :colors="colors" :delay="3000">
+          <template #default="{ data }">
+            <div class="pie-center-info" v-if="data">
+              <div class="pie-center-name">{{ data.name }}</div>
+              <div class="pie-center-value">{{ data.value }}</div>
+            </div>
+          </template>
+        </ThreePie>
+        <div class="pie-legend">
+          <div class="pie-legend-item" v-for="(item, index) in warningTypeData" :key="item.name">
+            <span class="pie-legend-dot" :style="{ background: legendColors[index] }"></span>
+            <span class="pie-legend-text">{{ item.name }}</span>
+          </div>
+        </div>
       </div>
     </m-card>
   </div>
 </template>
 <script setup>
-import { ref } from "vue"
-import * as echarts from "echarts"
+import { ref, computed, onMounted, onBeforeUnmount } from "vue"
 import mCard from "@/components/mCard/index.vue"
-import VChart from "vue-echarts"
+import ThreePie from "@/components/mPie/index.vue"
 import { warningTypeData } from "../mockData.js"
 
-const colorList = ["#FF6B4A", "#FFAA2C", "#F7E03B", "#35A8EB", "#30DCFF"]
+const threePieRef = ref(null)
+const legendColors = ["#20faae", "#eab108", "#2fa4e7", "#00ffff", "#fc5430"]
+const colors = [0x20faae, 0xeab108, 0x2fa4e7, 0x00ffff, 0xfc5430]
 
-const option = ref({
-  tooltip: {
-    trigger: "item",
-    backgroundColor: "rgba(0,0,0,0.8)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    textStyle: {
-      color: "#ffffff",
-      fontSize: 12,
-    },
-    formatter: "{b}: {c} ({d}%)",
-  },
-  legend: {
-    orient: "horizontal",
-    bottom: 0,
-    left: "center",
-    itemWidth: 10,
-    itemHeight: 10,
-    itemGap: 12,
-    textStyle: {
-      color: "#c4f3fe",
-      fontSize: 11,
-    },
-    data: warningTypeData.map((item) => item.name),
-  },
-  series: [
-    {
-      name: "告警类型",
-      type: "pie",
-      radius: ["35%", "60%"],
-      center: ["50%", "42%"],
-      avoidLabelOverlap: true,
-      itemStyle: {
-        borderWidth: 2,
-        borderColor: "rgba(26, 57, 77, 1)",
-      },
-      label: {
-        show: true,
-        color: "#c4f3fe",
-        fontSize: 11,
-        formatter: "{b}\n{d}%",
-      },
-      labelLine: {
-        show: true,
-        lineStyle: {
-          color: "rgba(255,255,255,0.3)",
-        },
-      },
-      emphasis: {
-        label: {
-          show: true,
-          fontSize: 13,
-          fontWeight: "bold",
-        },
-        itemStyle: {
-          shadowBlur: 10,
-          shadowOffsetX: 0,
-          shadowColor: "rgba(0, 0, 0, 0.5)",
-        },
-      },
-      color: colorList,
-      data: warningTypeData,
-    },
-  ],
+const pieData = computed(() =>
+  warningTypeData.map((item) => ({ name: item.name, value: item.value }))
+)
+
+let resizeObserver = null
+
+onMounted(() => {
+  resizeObserver = new ResizeObserver(() => {
+    threePieRef.value?.resize()
+  })
+  const pieEl = document.querySelector(".warning-type-pie")
+  if (pieEl) resizeObserver.observe(pieEl)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
 })
 </script>
 <style lang="scss" scoped>
 .warning-type-pie {
   width: 100%;
   height: 100%;
+  position: relative;
+}
+.pie-center-info {
+  text-align: center;
+  color: #c4f3fe;
+  pointer-events: none;
+}
+.pie-center-name {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.pie-center-value {
+  font-size: 22px;
+  font-weight: bold;
+  background: linear-gradient(rgba(117, 232, 255, 1), rgba(255, 255, 255, 1));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.pie-legend {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 10px;
+  pointer-events: none;
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  &-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  &-text {
+    color: #c4f3fe;
+    font-size: 11px;
+    white-space: nowrap;
+  }
 }
 </style>
