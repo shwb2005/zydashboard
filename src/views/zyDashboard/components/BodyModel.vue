@@ -25,6 +25,16 @@
               <span class="mark-label">心率</span>
             </div>
           </div>
+          <!-- HRV - 心脏位置，向左拉线 -->
+          <div class="mark-item mark-hrv">
+            <div class="mark-tag">
+              <span class="mark-label">HRV</span>
+            </div>
+            <svg class="mark-line" viewBox="0 0 80 20" preserveAspectRatio="none">
+              <line x1="80" y1="10" x2="0" y2="10" stroke="rgba(0,212,255,0.6)" stroke-width="1" stroke-dasharray="4,2" />
+            </svg>
+            <div class="mark-dot"></div>
+          </div>
           <!-- 睡眠 - 头部位置 -->
           <div class="mark-item mark-sleep">
             <div class="mark-tag">
@@ -268,10 +278,16 @@ function animate() {
   top: 19%;
 }
 
+// HRV - 心脏位置，向左拉线 (tag→line→dot)
+.mark-hrv {
+  left: 7%;
+  top: 17%;
+}
+
 // 睡眠 - 头部位置，向左拉线 (tag→line→dot)
 .mark-sleep {
-  left: 7%;
-  top: -3%;
+  left: 5%;
+  top: -5%;
 }
 
 // AHI - 头部下方位置，向右拉线 (dot→line→tag)

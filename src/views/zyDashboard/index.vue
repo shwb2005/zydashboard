@@ -25,8 +25,7 @@
         <div class="right-wrap-3d cards-container" :class="{ 'hover-enabled': state.hoverEnabled }">
           <OnlineTrend></OnlineTrend>
           <WarningTypePie></WarningTypePie>
-          <WarningScrollList :hover-enabled="state.hoverEnabled"></WarningScrollList>
-          <DeviceScrollList></DeviceScrollList>
+          <AlertDeviceDynamic :hover-enabled="state.hoverEnabled"></AlertDeviceDynamic>
         </div>
       </div>
       <!-- 雷达 -->
@@ -102,8 +101,7 @@ import OnlineTrend from "./components/OnlineTrend.vue"
 import DeviceTypePie from "./components/DeviceTypePie.vue"
 import BodyModel from "./components/BodyModel.vue"
 import WarningTypePie from "./components/WarningTypePie.vue"
-import WarningScrollList from "./components/WarningScrollList.vue"
-import DeviceScrollList from "./components/DeviceScrollList.vue"
+import AlertDeviceDynamic from "./components/AlertDeviceDynamic.vue"
 import BathroomScene from "./usecase/BathroomScene.vue"
 import BedroomScene from "./usecase/BedroomScene.vue"
 import KitchenScene from "./usecase/KitchenScene.vue"
@@ -146,7 +144,6 @@ let dateTimer = null
 const state = reactive({
   progress: 0,
   hoverEnabled: false,
-  loaded: true,
   totalView: [
     {
       icon: "xiaoshoujine",
@@ -260,10 +257,9 @@ function handleMapPlayComplete() {
   tl.to(leftCards, { x: 0, opacity: 1, stagger: 0.2, duration: 1.5, ease: "power4.out" }, "card")
   tl.to(rightCards, { x: 0, opacity: 1, stagger: 0.2, duration: 1.5, ease: "power4.out" }, "card")
   tl.to(countCards, { y: 0, opacity: 1, stagger: 0.2, duration: 1.5, ease: "power4.out" }, "card")
-  tl.to(".bottom-tray", { y: 0, opacity: 1, duration: 1.5, ease: "power4.out" })
+  tl.to(".bottom-tray", { y: 0, opacity: 1, duration: 1.2, ease: "power4.out" })
   tl.call(() => {
     state.hoverEnabled = true
-    state.loaded = true
   })
 }
 
@@ -271,7 +267,7 @@ function handleMapPlayComplete() {
 const sceneRefs = { monitor: mapSceneRef, bathroom: bathroomSceneRef, bedroom: bedroomSceneRef, kitchen: kitchenSceneRef, sample2: sample2SceneRef, sample3: sample3SceneRef, sample4: sample4SceneRef }
 
 async function switchScene(scene) {
-  if (!state.loaded || currentScene.value === scene) return
+  if (currentScene.value === scene) return
   const mapEl = document.querySelector(".map")
   const to = sceneConfig[scene]
 
@@ -386,10 +382,6 @@ async function switchScene(scene) {
   transform: translateY(100%);
   opacity: 0;
 }
-/* .bottom-tray {
-  transform: translateY(100%);
-  opacity: 0;
-} */
 
 .usage-placeholder {
   position: absolute;
@@ -417,9 +409,11 @@ async function switchScene(scene) {
   transition: opacity 0.3s ease;
 }
 
-/* 底部导航栏始终可点击 */
+/* 底部导航栏初始隐藏，等动画入场 */
 .bottom-tray {
   pointer-events: all !important;
+  transform: translateY(100%);
+  opacity: 0;
   .bottom-menu-item {
     pointer-events: all !important;
     /* 基础放大 */

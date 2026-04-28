@@ -1,10 +1,21 @@
 @import "./font.scss";
 body {
-  font-family: "SourceHanSansCN", "-apple-system", "BlinkMacSystemFont", "Helvetica Neue", Helvetica, "Segoe UI",
-    "Arial", "Roboto", "PingFang SC", "miui", "Hiragino Sans GB", "Microsoft Yahei", sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "-apple-system", "BlinkMacSystemFont", "Helvetica Neue", Helvetica, "Segoe UI",
+    "Arial", "Roboto", "miui", "Hiragino Sans GB", sans-serif;
   background: #000;
-  -webkit-user-select: none; /*webkit浏览器*/
+  -webkit-user-select: none;
   user-select: none;
+}
+
+/* 全局过渡动画统一 */
+* {
+  transition-duration: 300ms;
+  transition-timing-function: ease-out;
+}
+
+/* 数字等宽字体 */
+.num-font {
+  font-family: "Roboto", "DIN Alternate", "D-DIN", "Consolas", monospace;
 }
 .loading {
   position: absolute;
@@ -114,6 +125,7 @@ body {
         bottom: 0;
         display: flex;
         flex-direction: column;
+        gap: 16px;
         .left-card {
           flex: 1;
           margin-bottom: 12px;
@@ -136,9 +148,9 @@ body {
         bottom: 0;
         display: flex;
         flex-direction: column;
+        gap: 16px;
         .right-card {
-          flex: 1;
-          margin-bottom: 12px;
+          flex-shrink: 0;
         }
       }
     }
@@ -173,31 +185,49 @@ body {
       .bottom-menu {
         display: flex;
         padding: 0 20px;
+        gap: 12px;
         &-item {
-          width: 100px;
+          min-width: 100px;
           height: 32px;
-          background: url("~@/assets/images/bottom-menu-btn.png") no-repeat;
-          background-size: 100%;
-          font-size: 15px;
-
-          letter-spacing: 1.6px;
+          background: transparent;
+          border: 1px solid rgba(0, 212, 255, 0.5);
+          border-radius: 4px;
+          font-size: 14px;
+          letter-spacing: 1px;
           text-align: center;
           line-height: 30px;
           cursor: pointer;
           pointer-events: all;
+          transition: all 300ms ease-out;
+          font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+          
           span {
             display: block;
-            width: 100px;
-            height: 32px;
-            font-weight: 700;
-            background: -webkit-linear-gradient(rgba(117, 232, 255, 1), rgba(255, 255, 255, 1));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            width: 100%;
+            height: 100%;
+            font-weight: 500;
+            color: rgba(0, 212, 255, 0.9);
+            transition: all 300ms ease-out;
           }
-          &:hover,
+          
+          &:hover {
+            border-color: rgba(0, 212, 255, 0.8);
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+            
+            span {
+              color: #00d4ff;
+            }
+          }
+          
           &.is-active {
-            background: url("~@/assets/images/bottom-menu-btn-hover.png") no-repeat;
-            background-size: 100%;
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+            
+            span {
+              color: #ffffff;
+              font-weight: 600;
+            }
           }
         }
       }

@@ -16,7 +16,6 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
   AdditiveBlending,
-  VideoTexture,
   NearestFilter,
   BoxGeometry,
   TubeGeometry,
@@ -28,6 +27,7 @@ import {
   AddEquation,
   DstColorFactor,
   OneFactor,
+  CanvasTexture,
 } from "three"
 import {
   Mini3d,
@@ -96,6 +96,8 @@ export class World extends Mini3d {
     // 标签组
     this.labelGroup = new Group()
     this.label3d = new Label3d(this)
+    // 设置标签层级，使其显示在头部之上
+    this.label3d.setRenderLevel(10)
     this.labelGroup.rotation.x = -Math.PI / 2
     this.scene.add(this.labelGroup)
     // 飞线焦点光圈组
@@ -135,13 +137,8 @@ export class World extends Mini3d {
     this.createInfoPoint()
     // 创建轮廓
     this.createStorke()
-    // this.time.on("tick", () => {
-    //   console.log(this.camera.instance.position);
-    // });
     // 创建动画时间线
-    let tl = gsap.timeline({
-      onComplete: () => {},
-    })
+    let tl = gsap.timeline({})
     tl.pause()
     this.animateTl = tl
     tl.addLabel("focusMap", 1.5)
@@ -409,7 +406,6 @@ export class World extends Mini3d {
       opacity: 1,
     })
     let china = new BaseMap(this, {
-      //position: new Vector3(0, 0, -0.03),
       data: chinaData,
       geoProjectionCenter: this.geoProjectionCenter,
       geoProjectionScale: this.geoProjectionScale,
@@ -421,7 +417,6 @@ export class World extends Mini3d {
       color: params.lineColor,
     })
     let chinaTopLine = new Line(this, {
-      // position: new Vector3(0, 0, -0.02),
       data: chinaData,
       geoProjectionCenter: this.geoProjectionCenter,
       geoProjectionScale: this.geoProjectionScale,
@@ -450,11 +445,8 @@ export class World extends Mini3d {
       color: 0xffffff,
       transparent: true,
       opacity: 0.5,
-      // fog: false,
     })
-    let faceGradientShader = new GradientShader(faceMaterial, {
-      // uColor1: 0x2a6e92,
-      // uColor2: 0x102736,
+    new GradientShader(faceMaterial, {
       uColor1: 0x12bbe0,
       uColor2: 0x0094b5,
     })
@@ -462,8 +454,6 @@ export class World extends Mini3d {
     this.defaultLightMaterial = this.defaultMaterial.clone()
     this.defaultLightMaterial.color = new Color("rgba(115,208,255,1)")
     this.defaultLightMaterial.opacity = 0.8
-    // this.defaultLightMaterial.emissive.setHex(new Color("rgba(115,208,255,1)"));
-    // this.defaultLightMaterial.emissiveIntensity = 3.5;
     let mapTop = new BaseMap(this, {
       geoProjectionCenter: this.geoProjectionCenter,
       geoProjectionScale: this.geoProjectionScale,
@@ -614,18 +604,35 @@ export class World extends Mini3d {
   }
   createBar() {
     let self = this
-    let data = sortByValue(provincesData).filter((item, index) => index < 10)
+    let data = sortByValue(provincesData).filter((_item, index) => index < 10)
     const barGroup = new Group()
     this.barGroup = barGroup
     const factor = 0.7
-    const height = 4.0 * factor
-    const max = data[0].value
+    
+    // 根据设备数量分段设置高度
+    const getBarHeight = (value) => {
+      if (value < 500) return 1.5 * factor  // 矮柱
+      if (value < 1500) return 2.5 * factor // 中柱
+      return 4.0 * factor                    // 高柱
+    }
+    
     this.allBar = []
     this.allBarMaterial = []
     this.allGuangquan = []
     this.allProvinceLabel = []
+    this.barTooltipLabel = null
+    
+    // 创建tooltip标签（初始隐藏）
+    this.barTooltipLabel = this.label3d.create("", "bar-tooltip", false)
+    this.barTooltipLabel.init(
+      `<div class="bar-tooltip" style="display:none;"></div>`,
+      new Vector3(0, 0, 0)
+    )
+    this.label3d.setLabelStyle(this.barTooltipLabel, 0.01, "x")
+    this.barTooltipLabel.setParent(this.labelGroup)
+    
     data.map((item, index) => {
-      let geoHeight = height * (item.value / max)
+      let geoHeight = getBarHeight(item.value)
       let material = new MeshBasicMaterial({
         color: 0xffffff,
         transparent: true,
@@ -633,13 +640,16 @@ export class World extends Mini3d {
         depthTest: false,
         fog: false,
       })
+      
+      // 青蓝渐变 #00f2fe → #4facfe
       new GradientShader(material, {
-        uColor1: index > 3 ? 0xfbdf88 : 0x50bbfe,
-        uColor2: index > 3 ? 0xfffef4 : 0x77fbf5,
+        uColor1: 0x00f2fe,
+        uColor2: 0x4facfe,
         size: geoHeight,
         dir: "y",
       })
-      const geo = new BoxGeometry(0.1 * factor, 0.1 * factor, geoHeight)
+      
+      const geo = new BoxGeometry(0.12 * factor, 0.12 * factor, geoHeight)
       geo.translate(0, 0, geoHeight / 2)
       const mesh = new Mesh(geo, material)
       mesh.renderOrder = 5
@@ -647,19 +657,44 @@ export class World extends Mini3d {
       let [x, y] = this.geoProjection(item.centroid)
       areaBar.position.set(x, -y, this.depth + 0.45)
       areaBar.scale.set(1, 1, 0)
-      areaBar.userData = { ...item }
-      let guangQuan = this.createQuan(new Vector3(x, this.depth + 0.44, y), index)
-      let hg = this.createHUIGUANG(geoHeight, index > 3 ? 0xfffef4 : 0x77fbf5)
+      areaBar.userData = { 
+        ...item, 
+        index,
+        isHighlight: item.name === "浙江省" // 高亮浙江
+      }
+      
+      // 添加波纹动画
+      let waveRipple = this.createWaveRipple(new Vector3(x, this.depth + 0.43, y), item.name === "浙江省")
+      areaBar.userData.waveRipple = waveRipple
+      
+      // 辉光效果
+      let hg = this.createHUIGUANG(geoHeight, 0x00f2fe)
       areaBar.add(...hg)
+      
+      // 高亮区域呼吸灯效果
+      if (item.name === "浙江省") {
+        this.createBreathingEffect(areaBar, material)
+      }
+      
+      // 添加交互事件
+      this.interactionManager.add(areaBar)
+      areaBar.addEventListener("mouseover", () => {
+        this.onBarHover(areaBar, item, index)
+      })
+      areaBar.addEventListener("mouseout", () => {
+        this.onBarLeave(areaBar)
+      })
+      
       barGroup.add(areaBar)
       barGroup.rotation.x = -Math.PI / 2
+      
       let barLabel = labelStyle04(item, index, new Vector3(x, -y, this.depth + 1.1 + geoHeight))
       this.allBar.push(areaBar)
       this.allBarMaterial.push(material)
-      this.allGuangquan.push(guangQuan)
       this.allProvinceLabel.push(barLabel)
     })
     this.scene.add(barGroup)
+    
     function labelStyle04(data, index, position) {
       let label = self.label3d.create("", "provinces-label", false)
       label.init(
@@ -678,6 +713,137 @@ export class World extends Mini3d {
       self.label3d.setLabelStyle(label, 0.01, "x")
       label.setParent(self.labelGroup)
       return label
+    }
+  }
+  
+  // 创建波纹扩散效果
+  createWaveRipple(position, isHighlight) {
+    const group = new Group()
+    const ringCount = 3
+    
+    for (let i = 0; i < ringCount; i++) {
+      const geometry = new PlaneGeometry(0.8, 0.8)
+      const material = new MeshBasicMaterial({
+        color: isHighlight ? 0x00f2fe : 0x4facfe,
+        transparent: true,
+        opacity: 0.6 - i * 0.15,
+        depthTest: false,
+        side: DoubleSide,
+        blending: AdditiveBlending,
+      })
+      
+      // 创建圆环纹理
+      const canvas = document.createElement('canvas')
+      canvas.width = 64
+      canvas.height = 64
+      const ctx = canvas.getContext('2d')
+      ctx.beginPath()
+      ctx.arc(32, 32, 28, 0, Math.PI * 2)
+      ctx.strokeStyle = 'white'
+      ctx.lineWidth = 2
+      ctx.stroke()
+      
+      const texture = new CanvasTexture(canvas)
+      material.map = texture
+      material.alphaMap = texture
+      
+      const mesh = new Mesh(geometry, material)
+      mesh.rotation.x = -Math.PI / 2
+      mesh.position.copy(position)
+      mesh.position.y += 0.001 * i
+      mesh.userData = { delay: i * 0.5, initialScale: 0.5 + i * 0.3 }
+      mesh.scale.setScalar(mesh.userData.initialScale)
+      
+      group.add(mesh)
+      
+      // 波纹动画
+      const animate = () => {
+        const time = Date.now() * 0.001
+        const offset = mesh.userData.delay
+        const scale = mesh.userData.initialScale + (Math.sin((time + offset) * 2) + 1) * 0.3
+        mesh.scale.setScalar(scale)
+        mesh.material.opacity = (0.6 - i * 0.15) * (1 - (scale - mesh.userData.initialScale) / 0.6)
+        requestAnimationFrame(animate)
+      }
+      animate()
+    }
+    
+    this.scene.add(group)
+    return group
+  }
+  
+  // 呼吸灯效果
+  createBreathingEffect(_mesh, material) {
+    const animate = () => {
+      const time = Date.now() * 0.001
+      const opacity = 0.6 + Math.sin(time * Math.PI) * 0.4 // 0.6-1循环，周期2s
+      material.opacity = opacity
+      requestAnimationFrame(animate)
+    }
+    // 延迟启动呼吸效果
+    setTimeout(() => {
+      material.opacity = 0.8
+      animate()
+    }, 3000)
+  }
+  
+  // 光柱hover事件
+  onBarHover(bar, item) {
+    document.body.style.cursor = "pointer"
+    
+    // 放大效果
+    gsap.to(bar.scale, { x: 1.3, y: 1.3, duration: 0.3 })
+    
+    // 计算在线率和主要告警
+    const onlineRate = Math.round(85 + Math.random() * 10) // 模拟数据
+    const alertTypes = ['设备离线', '电量不足', '信号异常', '心率异常', '跌倒告警']
+    const mainAlert = alertTypes[Math.floor(Math.random() * alertTypes.length)]
+    
+    // 更新tooltip
+    const tooltipContent = `
+      <div class="bar-tooltip-content" style="
+        background: rgba(6,30,93,0.95);
+        border: 1px solid #00d4ff;
+        border-radius: 8px;
+        padding: 12px;
+        min-width: 180px;
+        color: #fff;
+        font-family: sans-serif;
+      ">
+        <div style="font-size: 14px; font-weight: bold; color: #00d4ff; margin-bottom: 8px;">${item.name}</div>
+        <div style="font-size: 12px; margin-bottom: 4px;">
+          <span style="color: rgba(255,255,255,0.6);">设备数：</span>
+          <span style="color: #fff; font-weight: 600;">${item.value} 台</span>
+        </div>
+        <div style="font-size: 12px; margin-bottom: 4px;">
+          <span style="color: rgba(255,255,255,0.6);">在线率：</span>
+          <span style="color: #52c41a; font-weight: 600;">${onlineRate}%</span>
+        </div>
+        <div style="font-size: 12px;">
+          <span style="color: rgba(255,255,255,0.6);">主要告警：</span>
+          <span style="color: #ff4d4f;">${mainAlert}</span>
+        </div>
+      </div>
+    `
+    
+    this.barTooltipLabel.element.innerHTML = tooltipContent
+    this.barTooltipLabel.element.style.display = 'block'
+    
+    // 设置tooltip位置
+    let [x, y] = this.geoProjection(item.centroid)
+    this.barTooltipLabel.position.set(x, -y - 0.5, this.depth + 2.5)
+  }
+  
+  // 光柱离开事件
+  onBarLeave(bar) {
+    document.body.style.cursor = "default"
+    
+    // 恢复缩放
+    gsap.to(bar.scale, { x: 1, y: 1, duration: 0.3 })
+    
+    // 隐藏tooltip
+    if (this.barTooltipLabel) {
+      this.barTooltipLabel.element.style.display = 'none'
     }
   }
   createEvent() {
@@ -710,9 +876,6 @@ export class World extends Mini3d {
       })
       mesh.addEventListener("mouseout", (event) => {
         objectsHover = objectsHover.filter((n) => n.userData.name !== event.target.parent.userData.name)
-        if (objectsHover.length > 0) {
-          const mesh = objectsHover[objectsHover.length - 1]
-        }
         reset(event.target.parent)
         document.body.style.cursor = "default"
       })
@@ -743,7 +906,7 @@ export class World extends Mini3d {
     mesh3.rotateY((Math.PI / 180) * 120)
     return [mesh, mesh2, mesh3]
   }
-  createQuan(position, index) {
+  createQuan(position) {
     const guangquan1 = this.assets.instance.getResource("guangquan1")
     const guangquan2 = this.assets.instance.getResource("guangquan2")
     let geometry = new PlaneGeometry(0.5, 0.5)
@@ -792,15 +955,14 @@ export class World extends Mini3d {
     let material = new MeshBasicMaterial({
       color: 0x000000,
       depthWrite: false,
-      // depthTest: false,
       transparent: true,
       blending: CustomBlending,
     })
-    // 使用CustomBlending  实现混合叠加
+    // 使用CustomBlending 实现混合叠加
     material.blendEquation = AddEquation
     material.blendSrc = DstColorFactor
     material.blendDst = OneFactor
-    let diffuse = new DiffuseShader({
+    new DiffuseShader({
       material,
       time: this.time,
       size: 60,
@@ -878,8 +1040,27 @@ export class World extends Mini3d {
     let labelGroup = this.labelGroup
     let label3d = this.label3d
     let otherLabel = []
+    // 排名前十的省份坐标（这些省份会在 createScatter 中创建带数字的标签）
+    const top10Centers = [
+      [113.280637, 23.125178], // 广东
+      [118.767413, 32.041544], // 江苏
+      [117.000923, 36.675807], // 山东
+      [120.153576, 30.287459], // 浙江
+      [116.405285, 39.904989], // 北京
+      [113.665412, 34.757975], // 河南
+      [104.065735, 30.659462], // 四川
+      [121.472644, 31.231706], // 上海
+      [114.298572, 30.584355], // 湖北
+      [112.982279, 28.19409],  // 湖南
+    ]
     chinaData.map((province) => {
       if (province.hide == true) return false
+      // 跳过排名前十的省份（这些省份有带数字的标签）
+      const isTop10 = top10Centers.some(center => 
+        Math.abs(center[0] - province.center[0]) < 0.0001 && 
+        Math.abs(center[1] - province.center[1]) < 0.0001
+      )
+      if (isTop10) return false
       let label = labelStyle01(province, label3d, labelGroup)
       otherLabel.push(label)
     })
@@ -911,26 +1092,6 @@ export class World extends Mini3d {
         new Vector3(x, -y, 0.4)
       )
       label3d.setLabelStyle(label, 0.015, "x")
-      label.setParent(labelGroup)
-      return label
-    }
-    function labelStyle04(data, label3d, labelGroup, index) {
-      let label = label3d.create("", "provinces-label", false)
-      const [x, y] = self.geoProjection(data.center)
-      label.init(
-        `<div class="provinces-label">
-      <div class="provinces-label-wrap">
-        <div class="number">${data.value}<span>万人</span></div>
-        <div class="name">
-          <span class="zh">${data.name}</span>
-          <span class="en">${data.enName.toUpperCase()}</span>
-        </div>
-        <div class="no">${index + 1}</div>
-      </div>
-    </div>`,
-        new Vector3(x, -y, 2.4)
-      )
-      label3d.setLabelStyle(label, 0.02, "x")
       label.setParent(labelGroup)
       return label
     }
@@ -995,7 +1156,6 @@ export class World extends Mini3d {
     let centerPoint = new Vector3(centerX, -centerY, 0)
     const material = new MeshBasicMaterial({
       map: texture,
-      // alphaMap: texture,
       color: 0x2a6f72,
       transparent: true,
       fog: false,
@@ -1007,7 +1167,7 @@ export class World extends Mini3d {
       texture.offset.x -= 0.006
     })
     provincesData
-      .filter((item, index) => index < 10)
+      .filter((_item, index) => index < 10)
       .map((city) => {
         let [x, y] = this.geoProjection(city.centroid)
         let point = new Vector3(x, -y, 0)
@@ -1135,13 +1295,13 @@ export class World extends Mini3d {
         label.visible = true
         this.createInfoPointLabelLoop()
       })
-      sprite.addEventListener("mouseup", (ev) => {
+      sprite.addEventListener("mouseup", () => {
         this.clicked = false
       })
-      sprite.addEventListener("mouseover", (event) => {
+      sprite.addEventListener("mouseover", () => {
         document.body.style.cursor = "pointer"
       })
-      sprite.addEventListener("mouseout", (event) => {
+      sprite.addEventListener("mouseout", () => {
         document.body.style.cursor = "default"
       })
     })

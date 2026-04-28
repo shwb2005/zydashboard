@@ -1,143 +1,146 @@
 <template>
   <div class="left-card device-type-scale">
     <m-card title="设备概况" width="400" height="350">
-      <v-chart ref="vChart" :option="option" :autoresize="true" @mouseover="onChartHover" @mouseout="onChartLeave" />
+      <div class="device-chart-container">
+        <!-- 设备列表 -->
+        <div class="device-list">
+          <div v-for="(item, index) in deviceData" :key="index" class="device-item">
+            <!-- 设备图标 -->
+            <div class="device-icon" :class="'icon-' + item.type"></div>
+            <!-- 条形图区域 -->
+            <div class="bar-wrapper">
+              <div class="device-name">{{ item.name }}</div>
+              <div class="bar-container">
+                <div class="bar-bg">
+                  <div class="bar-fill" :style="{ width: (item.value / maxValue * 100) + '%', '--bar-color': item.color }"></div>
+                </div>
+                <div class="bar-value">{{ item.value.toLocaleString() }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </m-card>
   </div>
 </template>
+
 <script setup>
-import { ref } from "vue"
-import * as echarts from "echarts"
+import { computed } from "vue"
 import mCard from "@/components/mCard/index.vue"
-import VChart from "vue-echarts"
-import { deviceTypeData } from "../mockData"
-import emitter from "@/utils/emitter"
 
-const props = defineProps({
-  hoverEnabled: Boolean,
-})
-
-const names = deviceTypeData.map(d => d.name)
-const values = deviceTypeData.map(d => d.value)
-const types = deviceTypeData.map(d => d.type)
-
-const barColors = [
-  ["#30DCFF", "#6BE0FF"],
-  ["#6C5CE7", "#A29BFE"],
-  ["#00B894", "#55EFC4"],
-  ["#F39C12", "#FDCB6E"],
+const deviceData = [
+  { name: "睡眠安全监护智能床垫", value: 8956, type: "sleep", color: "#00d4ff" },
+  { name: "跌倒探测毫米波雷达", value: 6543, type: "radar", color: "#00ff88" },
+  { name: "睡眠体征毫米波雷达", value: 5432, type: "sleepRadar", color: "#ffaa00" },
+  { name: "四合一SOS紧急呼救器", value: 4321, type: "sos4in1", color: "#ff6b9d" },
 ]
 
-const option = ref({
-  tooltip: {
-    trigger: "axis",
-    axisPointer: { type: "shadow" },
-    backgroundColor: "rgba(0,0,0,0.85)",
-    borderWidth: 1,
-    borderColor: "rgba(48,220,255,0.4)",
-    textStyle: { color: "#c4f3fe", fontSize: 12 },
-    formatter: (params) => {
-      const d = params[0]
-      return `<div style="font-weight:600;color:#30DCFF;margin-bottom:4px">${d.name}</div>
-              <div>数量：<span style="color:#fff;font-weight:700">${d.value.toLocaleString()}</span> 台</div>`
-    },
-  },
-  grid: {
-    left: "3%",
-    right: "14%",
-    top: "8%",
-    bottom: "8%",
-    containLabel: true,
-  },
-  xAxis: {
-    type: "value",
-    axisLine: { show: false },
-    axisTick: { show: false },
-    splitLine: {
-      lineStyle: {
-        type: [2, 2],
-        color: "rgba(255,255,255,0.08)",
-        width: 0.5,
-      },
-    },
-    axisLabel: {
-      color: "rgba(255,255,255,0.5)",
-      fontSize: 10,
-      formatter: (val) => (val >= 10000 ? (val / 10000).toFixed(1) + "w" : val),
-    },
-  },
-  yAxis: {
-    type: "category",
-    data: names,
-    inverse: true,
-    axisLine: { show: false },
-    axisTick: { show: false },
-    axisLabel: {
-      color: "rgba(255,255,255,0.7)",
-      fontSize: 12,
-      formatter: (name) => name.length > 6 ? name.slice(0, 6) + "…" : name,
-    },
-  },
-  series: [
-    {
-      type: "bar",
-      barWidth: 18,
-      data: values.map((val, i) => ({
-        value: val,
-        itemStyle: {
-          borderRadius: [0, 9, 9, 0],
-          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-            { offset: 0, color: barColors[i][0] },
-            { offset: 1, color: barColors[i][1] },
-          ]),
-        },
-      })),
-      label: {
-        show: true,
-        position: "right",
-        color: "#fff",
-        fontSize: 12,
-        fontWeight: 600,
-        formatter: ({ value }) => value.toLocaleString(),
-      },
-      animationDuration: 1200,
-      animationEasing: "cubicOut",
-    },
-    {
-      type: "bar",
-      barWidth: 18,
-      barGap: "-100%",
-      data: values.map(() => ({
-        value: Math.max(...values) * 1.15,
-        itemStyle: {
-          borderRadius: [0, 9, 9, 0],
-          color: "rgba(255,255,255,0.03)",
-        },
-      })),
-      silent: true,
-      animation: false,
-    },
-  ],
-})
-
-function onChartHover(params) {
-  if (!props.hoverEnabled) return
-  const idx = params.dataIndex
-  if (idx != null && types[idx]) {
-    emitter.$emit("deviceHover", types[idx])
-  }
-}
-
-function onChartLeave() {
-  if (!props.hoverEnabled) return
-  emitter.$emit("deviceHover", false)
-}
+const maxValue = computed(() => Math.max(...deviceData.map(d => d.value)))
 </script>
+
 <style lang="scss" scoped>
-.left-card {
-  :deep(.vue-echarts) {
-    width: 100% !important;
-    height: 100% !important;
+.device-chart-container {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.device-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.device-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(0, 212, 255, 0.1);
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  
+  &::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
   }
+  
+  &.icon-sleep::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300d4ff'%3E%3Cpath d='M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z'/%3E%3C/svg%3E");
+  }
+  
+  &.icon-radar::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300d4ff'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z'/%3E%3C/svg%3E");
+  }
+  
+  &.icon-sleepRadar::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300d4ff'%3E%3Cpath d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z'/%3E%3C/svg%3E");
+  }
+  
+  &.icon-sos4in1::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300d4ff'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+  }
+}
+
+.bar-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.device-name {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-bg {
+  flex: 1;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bar-color) 0%, var(--bar-color) 100%);
+  border-radius: 4px;
+  transition: width 1s ease-out;
+  box-shadow: 0 0 10px var(--bar-color);
+  opacity: 0.9;
+}
+
+.bar-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  font-family: 'D-DIN', sans-serif;
+  min-width: 50px;
+  text-align: right;
 }
 </style>
