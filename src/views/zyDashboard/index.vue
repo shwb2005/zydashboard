@@ -146,6 +146,7 @@ let dateTimer = null
 const state = reactive({
   progress: 0,
   hoverEnabled: false,
+  loaded: true,
   totalView: [
     {
       icon: "xiaoshoujine",
@@ -259,8 +260,10 @@ function handleMapPlayComplete() {
   tl.to(leftCards, { x: 0, opacity: 1, stagger: 0.2, duration: 1.5, ease: "power4.out" }, "card")
   tl.to(rightCards, { x: 0, opacity: 1, stagger: 0.2, duration: 1.5, ease: "power4.out" }, "card")
   tl.to(countCards, { y: 0, opacity: 1, stagger: 0.2, duration: 1.5, ease: "power4.out" }, "card")
+  tl.to(".bottom-tray", { y: 0, opacity: 1, duration: 1.5, ease: "power4.out" })
   tl.call(() => {
     state.hoverEnabled = true
+    state.loaded = true
   })
 }
 
@@ -268,7 +271,7 @@ function handleMapPlayComplete() {
 const sceneRefs = { monitor: mapSceneRef, bathroom: bathroomSceneRef, bedroom: bedroomSceneRef, kitchen: kitchenSceneRef, sample2: sample2SceneRef, sample3: sample3SceneRef, sample4: sample4SceneRef }
 
 async function switchScene(scene) {
-  if (currentScene.value === scene) return
+  if (!state.loaded || currentScene.value === scene) return
   const mapEl = document.querySelector(".map")
   const to = sceneConfig[scene]
 
@@ -383,6 +386,10 @@ async function switchScene(scene) {
   transform: translateY(100%);
   opacity: 0;
 }
+/* .bottom-tray {
+  transform: translateY(100%);
+  opacity: 0;
+} */
 
 .usage-placeholder {
   position: absolute;

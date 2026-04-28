@@ -35,6 +35,16 @@
             </svg>
             <div class="mark-dot"></div>
           </div>
+          <!-- AHI - 头部下方位置，向右拉线 (dot→line→tag) -->
+          <div class="mark-item mark-ahi">
+            <div class="mark-dot"></div>
+            <svg class="mark-line" viewBox="0 0 80 20" preserveAspectRatio="none">
+              <line x1="0" y1="10" x2="80" y2="10" stroke="rgba(0,212,255,0.6)" stroke-width="1" stroke-dasharray="4,2" />
+            </svg>
+            <div class="mark-tag">
+              <span class="mark-label">AHI</span>
+            </div>
+          </div>
           <!-- 久坐 - 腰臀位置 -->
           <div class="mark-item mark-sit">
             <div class="mark-dot"></div>
@@ -262,6 +272,12 @@ function animate() {
 .mark-sleep {
   left: 7%;
   top: -3%;
+}
+
+// AHI - 头部下方位置，向右拉线 (dot→line→tag)
+.mark-ahi {
+  left: 49%;
+  top: 1%;
 }
 
 // 久坐 - 腰臀位置，向左拉线 (dot→line→tag)

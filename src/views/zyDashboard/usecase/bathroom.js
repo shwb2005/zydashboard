@@ -9,8 +9,8 @@ export class Bathroom extends Mini3d {
     super(canvas)
 
     // 场景
-    this.scene.background = new THREE.Color(0x04101d)
-    this.scene.fog = new THREE.Fog(0x04101d, 1, 50)
+    this.scene.background = new THREE.Color(0xb8b8b8)
+    this.scene.fog = new THREE.Fog(0xb8b8b8, 1, 50)
 
     // 相机（等距视角）
     const aspect = canvas.clientWidth / canvas.clientHeight
@@ -93,7 +93,7 @@ export class Bathroom extends Mini3d {
       (gltf) => {
         this.model = gltf.scene
         this.model.scale.set(40, 40, 40)
-        this.model.position.set(0, -4, 0)
+        this.model.position.set(0, -5, 0)
         this.model.rotation.y = Math.PI / 4
         this.scene.add(this.model)
         this.addRadarDevice()
@@ -166,9 +166,11 @@ export class Bathroom extends Mini3d {
     panelGeo.computeVertexNormals()
 
     const panelMat = new THREE.MeshStandardMaterial({
-      color: 0xf2f2f2,
-      roughness: 0.55,
-      metalness: 0.03
+      color: 0xffffff,
+      roughness: 0.45,
+      metalness: 0.05,
+      emissive: 0xe8f4ff,
+      emissiveIntensity: 0.3
     })
     const panel = new THREE.Mesh(panelGeo, panelMat)
     radarGroup.add(panel)
@@ -176,7 +178,7 @@ export class Bathroom extends Mini3d {
     // 中心雷达圈纹
     const ringGeo = new THREE.RingGeometry(0.15, 0.2, 64)
     const ringMat = new THREE.MeshStandardMaterial({
-      color: 0xd8d8d8,
+      color: 0xcce8ff,
       roughness: 0.5,
       metalness: 0.08,
       side: THREE.DoubleSide
@@ -210,7 +212,7 @@ export class Bathroom extends Mini3d {
     )
 
     // 放到合适位置
-    radarGroup.position.set(1, 4, -1)
+    radarGroup.position.set(1, 3, -1)
 
     this.radarGroup = radarGroup
     this.scene.add(radarGroup)

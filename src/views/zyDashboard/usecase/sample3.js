@@ -7,7 +7,7 @@ export class Sample3 extends Mini3d {
   constructor(canvas) {
     super(canvas)
 
-    this.scene.background = new THREE.Color(0x04101d)
+    this.scene.background = new THREE.Color(0xd0d0d0)
     this.scene.fog = new THREE.Fog(0x04101d, 1, 50)
 
     const aspect = canvas.clientWidth / canvas.clientHeight

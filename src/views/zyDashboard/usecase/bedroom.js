@@ -16,8 +16,8 @@ export class Bedroom {
 
     // 创建场景，设置背景色和雾效
     this.scene = new THREE.Scene()
-    this.scene.background = new THREE.Color(0x04101d)
-    this.scene.fog = new THREE.Fog(0x04101d, 1, 50)
+    this.scene.background = new THREE.Color(0xb8b8b8)
+    this.scene.fog = new THREE.Fog(0xb8b8b8, 1, 50)
 
     // 创建正交相机（等距视角，适合展示小场景）
     const aspect = width / height
